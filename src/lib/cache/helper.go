@@ -20,9 +20,17 @@ import (
 	"fmt"
 	"time"
 
+	"golang.org/x/sync/singleflight"
+
 	"github.com/goharbor/harbor/src/lib/log"
 )
 
+<<<<<<< HEAD
+=======
+// fetchOrSaveGroup deduplicates concurrent FetchOrSave builds for the same key.
+var fetchOrSaveGroup singleflight.Group
+
+>>>>>>> 8e3ca8f47 (fix(cache): replace keyMutex with singleflight and avoid canceling cache (#23336))
 // FetchOrSave retrieves the value for the key if present in the cache.
 // Otherwise, it builds the value with the builder, saves it to the cache and
 // populates value with the built result. Concurrent calls for the same key
@@ -43,6 +51,7 @@ func FetchOrSave(ctx context.Context, c Cache, key string, value any, builder fu
 	groupKey := fmt.Sprintf("%p:%s", c, key)
 
 	result, err, _ := fetchOrSaveGroup.Do(groupKey, func() (any, error) {
+<<<<<<< HEAD
 		if err := c.Fetch(ctx, key, value); err == nil {
 			return codec.Encode(value)
 		} else if !errors.Is(err, ErrNotFound) {
@@ -62,11 +71,35 @@ func FetchOrSave(ctx context.Context, c Cache, key string, value any, builder fu
 		}
 
 		return codec.Encode(val)
+=======
+		val, err := builder()
+		if err != nil {
+			return nil, err
+		}
+
+		// Save with a non-cancelable context so a canceled request context (e.g. the
+		// HTTP client disconnected) does not prevent the cache from being populated.
+		saveCtx := context.WithoutCancel(ctx)
+		if err := c.Save(saveCtx, key, val, expiration...); err != nil {
+			log.Warningf("failed to save value to cache, error: %v", err)
+		}
+
+		return val, nil
+>>>>>>> 8e3ca8f47 (fix(cache): replace keyMutex with singleflight and avoid canceling cache (#23336))
 	})
 	if err != nil {
 		return err
 	}
 
+<<<<<<< HEAD
 	data := result.([]byte)
+=======
+	// Copy the shared result into the caller's value via the codec, so every caller
+	// (the leader and all waiters) gets its own populated value.
+	data, err := codec.Encode(result)
+	if err != nil {
+		return err
+	}
+>>>>>>> 8e3ca8f47 (fix(cache): replace keyMutex with singleflight and avoid canceling cache (#23336))
 	return codec.Decode(data, value)
 }

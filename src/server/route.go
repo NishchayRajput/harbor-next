@@ -55,6 +55,8 @@ func registerRoutes() {
 	router.NewRoute().Method(http.MethodPost).Path("/service/notifications/jobs/replication/task/:id([0-9]+)").Handler(handler.NewJobStatusHandler()) // legacy job status hook endpoint for replication task
 	router.NewRoute().Method(http.MethodPost).Path("/service/notifications/jobs/retention/task/:id([0-9]+)").Handler(handler.NewJobStatusHandler())
 	router.NewRoute().Method(http.MethodPost).Path("/service/notifications/tasks/:id").Handler(handler.NewJobStatusHandler())
+	web.Router("/c/oidc/cli-token", &controllers.OIDCController{}, "get:CLIToken")
+	web.Router("/c/oidc/refresh", &controllers.OIDCController{}, "post:Refresh")
 
 	web.Router("/service/token", &token.Handler{})
 

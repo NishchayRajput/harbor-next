@@ -35,7 +35,7 @@ vars:
   # Docker Compose profile strings (reused across multiple tasks)
   ALL_PROFILES: "--profile portal --profile core --profile jobservice --profile registryctl --profile trivy"
   APP_PROFILES: "--profile portal --profile core --profile jobservice --profile registryctl"
-  BACKEND_PROFILES: "--profile core --profile jobservice --profile registryctl"
+  BACKEND_PROFILES: "--profile core --profile jobservice --profile registryctl --profile keycloak"
 
 env:
   COMPOSE_PROJECT_NAME:   '{{.PROJECT_PREFIX}}'

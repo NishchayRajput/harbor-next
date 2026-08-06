@@ -83,6 +83,7 @@ func Middleware() func(handler http.Handler) http.Handler {
 			csrf.Secure(secureFlag),
 			csrf.ErrorHandler(http.HandlerFunc(handleError)),
 			csrf.SameSite(csrf.SameSiteStrictMode),
+			csrf.TrustedOrigins([]string{"localhost:4200"}),
 			csrf.Path("/"))
 	})
 	return middleware.New(func(rw http.ResponseWriter, req *http.Request, next http.Handler) {
@@ -95,6 +96,7 @@ func csrfSkipper(req *http.Request) bool {
 	path := req.URL.Path
 	if (strings.HasPrefix(path, "/v2/") ||
 		strings.HasPrefix(path, "/api/") ||
+		strings.HasPrefix(path, "/c/") ||
 		strings.HasPrefix(path, "/service/")) && !lib.GetCarrySession(req.Context()) {
 		return true
 	}

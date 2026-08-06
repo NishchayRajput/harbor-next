@@ -540,3 +540,7 @@ func RevokeOIDCRefreshToken(revokeURL, refreshToken, clientID, clientSecret stri
 	}
 	return nil
 }
+
+func RefreshToken(ctx context.Context, token *Token) (*Token, error) {
+	return refreshToken(ctx, token)
+}
